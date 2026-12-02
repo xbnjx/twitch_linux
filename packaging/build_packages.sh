@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.1.0"
 APP_NAME="twitch-linux"
 ARCH="${1:-x86_64}"
 

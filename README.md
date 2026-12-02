@@ -47,11 +47,11 @@ No requiere paquetes `-dev` de SDL2, cURL, FreeType, libpng, libjpeg ni LibVLC g
 ### Opción A: Paquete `.deb` (Debian, Ubuntu, Linux Mint, Pop!_OS)
 - **64 bits (`amd64`)**:
   ```bash
-  sudo dpkg -i dist/twitch-linux_1.0.0_amd64.deb
+  sudo dpkg -i dist/twitch-linux_1.1.0_amd64.deb
   ```
 - **32 bits (`i386`)**:
   ```bash
-  sudo dpkg -i dist/twitch-linux_1.0.0_i386.deb
+  sudo dpkg -i dist/twitch-linux_1.1.0_i386.deb
   ```
 Ejecutar con `twitch-linux` o desde el menú de aplicaciones.
 
@@ -59,23 +59,23 @@ Ejecutar con `twitch-linux` o desde el menú de aplicaciones.
 No requiere RPM Fusion ni instalar VLC aparte:
 - **64 bits (`x86_64`)**:
   ```bash
-  sudo rpm -Uvh ./dist/twitch-linux-1.0.0-1.x86_64.rpm
+  sudo rpm -Uvh ./dist/twitch-linux-1.1.0-1.x86_64.rpm
   ```
 - **32 bits (`i386`)**:
   ```bash
-  sudo rpm -Uvh ./dist/twitch-linux-1.0.0-1.i386.rpm
+  sudo rpm -Uvh ./dist/twitch-linux-1.1.0-1.i386.rpm
   ```
 
 ### Opción C: AppImage Universal (cualquier distro Linux)
 - **64 bits (`x86_64`)**:
   ```bash
-  chmod +x dist/twitch-linux-1.0.0-x86_64.AppImage
-  ./dist/twitch-linux-1.0.0-x86_64.AppImage
+  chmod +x dist/twitch-linux-1.1.0-x86_64.AppImage
+  ./dist/twitch-linux-1.1.0-x86_64.AppImage
   ```
 - **32 bits (`x86`)**:
   ```bash
-  chmod +x dist/twitch-linux-1.0.0-x86.AppImage
-  ./dist/twitch-linux-1.0.0-x86.AppImage
+  chmod +x dist/twitch-linux-1.1.0-x86.AppImage
+  ./dist/twitch-linux-1.1.0-x86.AppImage
   ```
 
 ---
@@ -144,7 +144,7 @@ cmake --build build-x86 -j$(nproc)
 ### 2. Errores al ejecutar el `.AppImage` (`dlopen(): error loading libfuse.so.2`)
 - Algunas distros modernas (como Ubuntu 22.04+/24.04+) no traen `libfuse2` preinstalado. Puedes ejecutar el AppImage extrayéndolo automáticamente sin FUSE:
   ```bash
-  ./dist/twitch-linux-1.0.0-x86_64.AppImage --appimage-extract-and-run
+  ./dist/twitch-linux-1.1.0-x86_64.AppImage --appimage-extract-and-run
   ```
   O instalar FUSE2 (`sudo apt install libfuse2t64` / `sudo apt install libfuse2` en Ubuntu/Debian, o `sudo dnf install fuse fuse-libs` en Fedora).
 

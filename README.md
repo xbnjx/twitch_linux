@@ -11,6 +11,7 @@ Cliente nativo y ultraligero de Twitch para Linux (`x86_64` y `x86`), escrito en
 - **Inicio de sesión**: Código QR (`twitch.tv/activate`) y botón directo **Abrir en navegador** (`xdg-open`).
 - **Icono integrado**: Incluye icono propio (`twitch-linux.png`) en el menú de aplicaciones, instaladores y barra de tareas.
 - **Configuración persistente**: Guarda sesión y preferencias en `~/.config/twitch-linux/`.
+- **Selector de idioma de interfaz**: Inglés (`English`) por defecto, con 16 idiomas en orden alfabético mostrados en su propio idioma para fácil identificación (`Bahasa Indonesia`, `Deutsch`, `English`, `Español`, `Français`, `Italiano`, `Português`, `Русский`, `العربية`, `اردو`, `हिन्दी`, `বাংলা`, `日本語`, `简体中文`, `繁體中文`, `한국어`).
 
 ---
 

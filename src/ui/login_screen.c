@@ -126,13 +126,6 @@ int kick_login_screen_run(void) {
         return 0;
     }
 
-    /* Helper to cycle app interface language */
-    static const VtLangChoice s_login_langs[] = {
-        VT_LANG_ES,
-        VT_LANG_EN,
-        VT_LANG_PT
-    };
-
     /* Guest: Start TV Link QR Flow via Twitch Device Code */
     TvAuthContext ctx = {0};
     twitch_auth_tv_start(ctx.uuid, sizeof ctx.uuid, ctx.key, sizeof ctx.key, ctx.url, sizeof ctx.url);
@@ -216,8 +209,8 @@ int kick_login_screen_run(void) {
         int back_btn_x = VT_SCREEN_W - 16 - back_btn_w; /* 830 */
         int back_btn_y = 14;
 
-        int lang_btn_w = 172, lang_btn_h = 36;
-        int lang_btn_x = back_btn_x - 14 - lang_btn_w;  /* 644 */
+        int lang_btn_w = 196, lang_btn_h = 36;
+        int lang_btn_x = back_btn_x - 14 - lang_btn_w;
         int lang_btn_y = 14;
 
         /* D-Pad & Analog Stick Focus Navigation */
@@ -233,13 +226,7 @@ int kick_login_screen_run(void) {
             if (focus_idx == FOCUS_BACK) {
                 focus_idx = FOCUS_LANG;
             } else if (focus_idx == FOCUS_LANG) {
-                VtLangChoice c = vt_lang_choice();
-                int cur_i = 0;
-                for (int i = 0; i < 3; i++) {
-                    if (s_login_langs[i] == c) { cur_i = i; break; }
-                }
-                cur_i = (cur_i + 2) % 3;
-                vt_lang_set_choice(s_login_langs[cur_i]);
+                vt_lang_set_choice(vt_lang_cycle(vt_lang_choice(), -1));
             }
         } else if (pressed & SCE_CTRL_RIGHT) {
             if (focus_idx == FOCUS_LANG) {
@@ -279,13 +266,7 @@ int kick_login_screen_run(void) {
             }
             if (ev.x >= lang_btn_x && ev.x <= lang_btn_x + lang_btn_w &&
                 ev.y >= lang_btn_y && ev.y <= lang_btn_y + lang_btn_h) {
-                VtLangChoice c = vt_lang_choice();
-                int cur_i = 0;
-                for (int i = 0; i < 3; i++) {
-                    if (s_login_langs[i] == c) { cur_i = i; break; }
-                }
-                cur_i = (cur_i + 1) % 3;
-                vt_lang_set_choice(s_login_langs[cur_i]);
+                vt_lang_set_choice(vt_lang_cycle(vt_lang_choice(), 1));
             }
             if (ev.x >= browser_btn_x && ev.x <= browser_btn_x + browser_btn_w &&
                 ev.y >= browser_btn_y && ev.y <= browser_btn_y + browser_btn_h) {
@@ -302,13 +283,7 @@ int kick_login_screen_run(void) {
             if (focus_idx == FOCUS_BACK) {
                 break;
             } else if (focus_idx == FOCUS_LANG) {
-                VtLangChoice c = vt_lang_choice();
-                int cur_i = 0;
-                for (int i = 0; i < 3; i++) {
-                    if (s_login_langs[i] == c) { cur_i = i; break; }
-                }
-                cur_i = (cur_i + 1) % 3;
-                vt_lang_set_choice(s_login_langs[cur_i]);
+                vt_lang_set_choice(vt_lang_cycle(vt_lang_choice(), 1));
             } else if (focus_idx == FOCUS_GEN_CODE) {
                 trigger_generate_code = 1;
             }

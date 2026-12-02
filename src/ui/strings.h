@@ -19,11 +19,21 @@ typedef enum {
     VT_LANG_AUTO = 0, /* follow the region's hl */
     VT_LANG_DE,
     VT_LANG_EN,
-    /* Append only: lang.txt stores the choice as its index, one digit. */
+    /* Append only: lang.txt stores the choice as its index. */
     VT_LANG_ES,
-    VT_LANG_PT, /* Brazilian Portuguese — the variant YouTube's "pt" is */
+    VT_LANG_PT, /* Brazilian Portuguese */
     VT_LANG_IT,
     VT_LANG_FR,
+    VT_LANG_ID,
+    VT_LANG_RU,
+    VT_LANG_AR,
+    VT_LANG_UR,
+    VT_LANG_HI,
+    VT_LANG_BN,
+    VT_LANG_JA,
+    VT_LANG_ZH_CN,
+    VT_LANG_ZH_TW,
+    VT_LANG_KO,
     VT_LANG_CHOICE_COUNT
 } VtLangChoice;
 
@@ -32,6 +42,7 @@ typedef enum {
 void vt_lang_load(void);
 VtLangChoice vt_lang_choice(void);
 void vt_lang_set_choice(VtLangChoice choice);
+VtLangChoice vt_lang_cycle(VtLangChoice cur, int dir);
 const char *vt_lang_label(VtLangChoice choice);
 int kick_is_en(void);
 int kick_is_pt(void);

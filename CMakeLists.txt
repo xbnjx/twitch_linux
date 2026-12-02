@@ -66,6 +66,7 @@ add_executable(${PROJECT_NAME}
   src/ui/log_screen.c
   src/ui/strings.c
   src/ui/strings_table.c
+  src/ui/tr_catalog.c
   src/ui/strings_es.c
   src/ui/strings_en.c
   src/ui/strings_pt.c

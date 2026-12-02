@@ -795,6 +795,41 @@ static int (*pFT_Init_FreeType)(FT_Library *alibrary);
 static int (*pFT_New_Face)(FT_Library library, const char *filepathname, long face_index, FT_Face *aface);
 static int (*pFT_Set_Pixel_Sizes)(FT_Face face, unsigned int pixel_width, unsigned int pixel_height);
 static int (*pFT_Load_Char)(FT_Face face, unsigned long char_code, int load_flags);
+static unsigned int (*pFT_Get_Char_Index)(FT_Face face, unsigned long char_code);
+
+#define MAX_FALLBACK_FACES 8
+static FT_Face s_fb_faces[MAX_FALLBACK_FACES];
+static int s_fb_face_count = 0;
+
+static void load_fallback_fonts(void) {
+    static const char *fb_paths[] = {
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        NULL
+    };
+    for (int i = 0; fb_paths[i] && s_fb_face_count < MAX_FALLBACK_FACES; i++) {
+        FT_Face f = NULL;
+        if (pFT_New_Face(s_ft_lib, fb_paths[i], 0, &f) == 0 && f) {
+            s_fb_faces[s_fb_face_count++] = f;
+        }
+    }
+}
+
+static FT_Face pick_face_for_cp(uint32_t cp, unsigned int size) {
+    if (pFT_Get_Char_Index && pFT_Get_Char_Index(s_ft_face, cp) == 0) {
+        for (int i = 0; i < s_fb_face_count; i++) {
+            if (pFT_Get_Char_Index(s_fb_faces[i], cp) != 0) {
+                pFT_Set_Pixel_Sizes(s_fb_faces[i], 0, size);
+                return s_fb_faces[i];
+            }
+        }
+    }
+    return s_ft_face;
+}
 
 static void ensure_ft_init(void) {
     if (s_ft_face) return;
@@ -805,6 +840,7 @@ static void ensure_ft_init(void) {
         pFT_New_Face = dlsym(s_ft_lib_so, "FT_New_Face");
         pFT_Set_Pixel_Sizes = dlsym(s_ft_lib_so, "FT_Set_Pixel_Sizes");
         pFT_Load_Char = dlsym(s_ft_lib_so, "FT_Load_Char");
+        pFT_Get_Char_Index = dlsym(s_ft_lib_so, "FT_Get_Char_Index");
         if (!pFT_Init_FreeType || !pFT_New_Face || !pFT_Set_Pixel_Sizes || !pFT_Load_Char) return;
         if (pFT_Init_FreeType(&s_ft_lib) != 0) return;
     }
@@ -812,7 +848,10 @@ static void ensure_ft_init(void) {
     if (env_dir && env_dir[0]) {
         char env_font[512];
         snprintf(env_font, sizeof(env_font), "%s/fonts/font.ttf", env_dir);
-        if (pFT_New_Face(s_ft_lib, env_font, 0, &s_ft_face) == 0) return;
+        if (pFT_New_Face(s_ft_lib, env_font, 0, &s_ft_face) == 0) {
+            load_fallback_fonts();
+            return;
+        }
     }
     const char *candidates[] = {
         "assets/fonts/font.ttf",
@@ -825,6 +864,7 @@ static void ensure_ft_init(void) {
     for (int i = 0; candidates[i]; i++) {
         if (pFT_New_Face(s_ft_lib, candidates[i], 0, &s_ft_face) == 0) break;
     }
+    if (s_ft_face) load_fallback_fonts();
 }
 
 static uint32_t utf8_next(const char **p) {
@@ -865,8 +905,9 @@ int vita2d_font_draw_text(vita2d_font *font, int x, int y, uint32_t color, unsig
     const char *p = text;
     uint32_t cp;
     while ((cp = utf8_next(&p)) != 0) {
-        if (pFT_Load_Char(s_ft_face, cp, 4 /* FT_LOAD_RENDER */) != 0) continue;
-        FT_GlyphSlot slot = s_ft_face->glyph;
+        FT_Face face = pick_face_for_cp(cp, size);
+        if (pFT_Load_Char(face, cp, 4 /* FT_LOAD_RENDER */) != 0) continue;
+        FT_GlyphSlot slot = face->glyph;
         FT_Bitmap *bm = &slot->bitmap;
         if (bm->width > 0 && bm->rows > 0 && bm->buffer) {
             uint32_t *rgba = (uint32_t *)malloc((size_t)bm->width * bm->rows * 4);
@@ -905,8 +946,9 @@ int vita2d_font_text_width(vita2d_font *font, unsigned int size, const char *tex
     const char *p = text;
     uint32_t cp;
     while ((cp = utf8_next(&p)) != 0) {
-        if (pFT_Load_Char(s_ft_face, cp, 0) == 0) {
-            w += (int)(s_ft_face->glyph->advance.x >> 6);
+        FT_Face face = pick_face_for_cp(cp, size);
+        if (pFT_Load_Char(face, cp, 0) == 0) {
+            w += (int)(face->glyph->advance.x >> 6);
         }
     }
     return w;

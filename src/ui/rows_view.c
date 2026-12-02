@@ -13,7 +13,7 @@
 #define THUMB_H 85
 
 static void format_viewers(uint32_t viewers, char *out, size_t cap) {
-    const char *vword = kick_is_en() ? "viewers" : "espectadores";
+    const char *vword = kick_tr("espectadores", "viewers", "espectadores");
     if (viewers >= 1000000) {
         snprintf(out, cap, "%.1fM %s", (double)viewers / 1000000.0, vword);
     } else if (viewers >= 1000) {
@@ -68,7 +68,7 @@ void draw_stream_row(const KickStream *stream, int y, int selected) {
 
     /* Stream Title */
     const char *title = stream->session_title[0] ? stream->session_title :
-                        (stream->is_live ? stream->username : (kick_is_en() ? "Channel Offline" : "Canal Desconectado"));
+                        (stream->is_live ? stream->username : kick_tr("Canal Desconectado", "Channel Offline", "Canal Desconectado"));
     vt_ui_text_clipped(text_x, y + 8, stream->is_live ? VT_COLOR_TEXT : VT_COLOR_MUTED, 1.0f, text_w, title);
 
     /* Streamer Name */
@@ -98,7 +98,7 @@ void draw_stream_row(const KickStream *stream, int y, int selected) {
         if (stream->category_name[0]) {
             snprintf(subtext, sizeof subtext, "%s", stream->category_name);
         } else {
-            snprintf(subtext, sizeof subtext, kick_is_en() ? "Tap to view channel & VODs" : "Pulsa para ver canal y VODs");
+            snprintf(subtext, sizeof subtext, "%s", kick_tr("Pulsa para ver canal y VODs", "Tap to view channel & VODs", "Toque para ver canal e VODs"));
         }
     }
     if (subtext[0]) {
@@ -123,7 +123,7 @@ void draw_category_row(const KickCategory *cat, int y, int selected) {
 void draw_empty_home(int list_top_y, int logged_in) {
     int y = list_top_y + 80;
     vt_ui_text(VT_SCREEN_W / 2 - 130, y, VT_COLOR_TEXT, 1.1f,
-               kick_is_en() ? "No live streams found" : "No se encontraron streams");
+               kick_tr("No se encontraron streams", "No live streams found", "Nenhuma transmissão ao vivo encontrada"));
     vt_ui_text(VT_SCREEN_W / 2 - 160, y + 35, VT_COLOR_MUTED, 0.85f,
-               kick_is_en() ? "Tap the screen to search or explore channels" : "Toca la pantalla para buscar o explorar canales");
+               kick_tr("Toca la pantalla para buscar o explorar canales", "Tap the screen to search or explore channels", "Toque na tela para buscar ou explorar canais"));
 }

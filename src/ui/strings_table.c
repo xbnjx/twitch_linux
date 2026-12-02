@@ -31,13 +31,28 @@ static const char *const *const g_tables[VT_LANG_CHOICE_COUNT] = {
 
 static const char *const g_codes[VT_LANG_CHOICE_COUNT] = {
     [VT_LANG_AUTO] = "auto",
-    [VT_LANG_DE] = "de", [VT_LANG_EN] = "en", [VT_LANG_ES] = "es",
-    [VT_LANG_PT] = "pt", [VT_LANG_IT] = "it", [VT_LANG_FR] = "fr",
+    [VT_LANG_DE] = "de",
+    [VT_LANG_EN] = "en",
+    [VT_LANG_ES] = "es",
+    [VT_LANG_PT] = "pt",
+    [VT_LANG_IT] = "it",
+    [VT_LANG_FR] = "fr",
+    [VT_LANG_ID] = "id",
+    [VT_LANG_RU] = "ru",
+    [VT_LANG_AR] = "ar",
+    [VT_LANG_UR] = "ur",
+    [VT_LANG_HI] = "hi",
+    [VT_LANG_BN] = "bn",
+    [VT_LANG_JA] = "ja",
+    [VT_LANG_ZH_CN] = "zh-cn",
+    [VT_LANG_ZH_TW] = "zh-tw",
+    [VT_LANG_KO] = "ko",
 };
 
 const char *vt_str_in(VtLangChoice lang, VtStringId id) {
     if (lang <= VT_LANG_AUTO || lang >= VT_LANG_CHOICE_COUNT) return NULL;
     if (id < 0 || id >= VT_STR_COUNT) return NULL;
+    if (!g_tables[lang]) return NULL;
     return g_tables[lang][id];
 }
 

@@ -17,7 +17,7 @@ static int g_searches_count = 0;
 
 static int g_quality = KICK_QUALITY_360P;
 static char g_lang[8] = "es";
-static char g_app_lang[8] = "es";
+static char g_app_lang[8] = "en";
 static unsigned g_rev = 1;
 
 static void ensure_dir(void) {

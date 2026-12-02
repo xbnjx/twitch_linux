@@ -1,0 +1,40 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Packaging outputs
+dist/
+deps/.cache/
+__pycache__/
+*.deb
+*.rpm
+*.AppImage
+*.AppDir/
+
+# Runtime user data / credentials / logs
+auth.json
+settings.json
+state.json
+lang.txt
+quality.txt
+log.txt
+log.prev.txt
+
+# Compiled objects & binaries
+*.o
+*.a
+*.so
+twitch_linux
+
+# Editor / IDE / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store

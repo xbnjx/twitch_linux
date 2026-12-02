@@ -1,0 +1,159 @@
+# Twitch Linux
+
+Cliente nativo y ultraligero de Twitch para Linux (`x86_64` y `x86`), escrito en C11 y diseñado para consumir una cantidad mínima de RAM y CPU.
+
+## Características
+- **Interfaz nativa y responsiva**: Se adapta automáticamente a cualquier resolución de ventana (`1280x720`, `1920x1080`, pantalla completa, etc.).
+- **Control 100% táctil y con ratón**: Navegación por pestañas, scroll por arrastre directo sobre el contenido o en la barra lateral, rueda del ratón, cambio de página por deslizamiento horizontal en VODs/Clips, buscador por teclado y reproductor con barra de tiempo arrastrable.
+- **Compatibilidad universal**: Compilado con `-march=x86-64` (64 bits) y `-march=i686` (32 bits) para funcionar en cualquier procesador Intel (Celeron, Pentium, Core) y AMD.
+- **Calidades de video**: `144p`, `240p`, `360p`, `480p`, `720p` y `1080p` (incluyendo `720p60` y `1080p60`) en directos, VODs y clips.
+- **Detección automática de decodificación**: Detecta el hardware real en `/sys/class/drm/card*/device/vendor` y `/dev/dri/renderD128` (`VA-API AMD`, `VA-API Intel`, `VDPAU NVIDIA`, `Auto HW` y `CPU Software`).
+- **Inicio de sesión**: Código QR (`twitch.tv/activate`) y botón directo **Abrir en navegador** (`xdg-open`).
+- **Icono integrado**: Incluye icono propio (`twitch-linux.png`) en el menú de aplicaciones, instaladores y barra de tareas.
+- **Configuración persistente**: Guarda sesión y preferencias en `~/.config/twitch-linux/`.
+
+---
+
+## Dependencias
+
+### 1. Dependencias de ejecución (Autocontenido)
+Todos los paquetes generados (`.deb`, `.rpm` y `.AppImage` en 64 y 32 bits) **incluyen sus propias librerías y plugins de reproducción dentro del paquete** (`SDL2`, `libcurl`, `FreeType`, `libpng`, `libturbojpeg`, `LibVLC`, plugins VLC con `avcodec`/HLS/HTTPS/audio y drivers `VA-API` Intel `iHD`/`i965`), por lo que **no necesitas instalar VLC ni librerías adicionales** en el sistema destino.
+
+Las dependencias empaquetadas se guardan dentro del proyecto en:
+- `deps/x86_64/` (64 bits)
+- `deps/x86/` (32 bits)
+- `deps/common/` (certificados CA)
+
+Si necesitas regenerarlas o actualizarlas (sin `sudo`):
+```bash
+python3 packaging/fetch_deps.py all
+```
+
+### 2. Dependencias de compilación y empaquetado (Build)
+No requiere paquetes `-dev` de SDL2, cURL, FreeType, libpng, libjpeg ni LibVLC gracias a la carga dinámica (`dlopen`), pero sí las herramientas base:
+- `cmake` (>= 3.16)
+- `gcc` / `g++` (soporte C11)
+- `make`
+- `python3`, `dpkg-deb` (para descargar/empaquetar dependencias y generar `.deb`)
+- `rpmbuild` (para generar `.rpm`)
+- `appimagetool` (para generar `.AppImage`)
+- Para compilar en **32 bits (`x86`)**: `gcc-multilib` y `libc6-dev-i386`
+
+---
+
+## Tutorial de Instalación
+
+### Opción A: Paquete `.deb` (Debian, Ubuntu, Linux Mint, Pop!_OS)
+- **64 bits (`amd64`)**:
+  ```bash
+  sudo dpkg -i dist/twitch-linux_1.0.0_amd64.deb
+  ```
+- **32 bits (`i386`)**:
+  ```bash
+  sudo dpkg -i dist/twitch-linux_1.0.0_i386.deb
+  ```
+Ejecutar con `twitch-linux` o desde el menú de aplicaciones.
+
+### Opción B: Paquete `.rpm` (Fedora, openSUSE, RHEL)
+No requiere RPM Fusion ni instalar VLC aparte:
+- **64 bits (`x86_64`)**:
+  ```bash
+  sudo rpm -Uvh ./dist/twitch-linux-1.0.0-1.x86_64.rpm
+  ```
+- **32 bits (`i386`)**:
+  ```bash
+  sudo rpm -Uvh ./dist/twitch-linux-1.0.0-1.i386.rpm
+  ```
+
+### Opción C: AppImage Universal (cualquier distro Linux)
+- **64 bits (`x86_64`)**:
+  ```bash
+  chmod +x dist/twitch-linux-1.0.0-x86_64.AppImage
+  ./dist/twitch-linux-1.0.0-x86_64.AppImage
+  ```
+- **32 bits (`x86`)**:
+  ```bash
+  chmod +x dist/twitch-linux-1.0.0-x86.AppImage
+  ./dist/twitch-linux-1.0.0-x86.AppImage
+  ```
+
+---
+
+## Compilación desde el código fuente
+
+### 64 bits (`x86_64`)
+```bash
+cmake -B build-x86_64 -DCMAKE_BUILD_TYPE=Release
+cmake --build build-x86_64 -j$(nproc)
+./build-x86_64/twitch_linux
+```
+
+### 32 bits (`x86` / `i386`)
+Requiere `gcc-multilib` y `libc6-dev-i386`:
+```bash
+cmake -B build-x86 -DCMAKE_BUILD_TYPE=Release -DBUILD_32BIT=ON
+cmake --build build-x86 -j$(nproc)
+```
+
+### Generar los 6 paquetes (`.deb`, `.rpm`, `.AppImage` en 64 y 32 bits)
+```bash
+./packaging/build_packages.sh x86_64
+./packaging/build_packages.sh x86
+```
+
+---
+
+## Estructura del Proyecto
+```text
+├── assets/
+│   ├── fonts/          # Fuentes TTF
+│   └── icons/          # Icono de la app (twitch-linux.png) y logo (twitch.png)
+├── deps/
+│   ├── x86_64/         # Librerías, plugins VLC y VA-API Intel autocontenidos (64 bits)
+│   ├── x86/            # Librerías, plugins VLC y VA-API Intel autocontenidos (32 bits)
+│   └── common/         # Certificados CA para HTTPS
+├── external/
+│   ├── jansson/        # Parser JSON en C
+│   └── webp/           # Decodificador WebP
+├── packaging/
+│   ├── fetch_deps.py   # Descarga y empaqueta dependencias (64 y 32 bits)
+│   └── build_packages.sh
+├── src/
+│   ├── media/          # Soporte HLS y streams remotos
+│   ├── platform/       # Capa nativa Linux (SDL2, FreeType2, libcurl, LibVLC, libpng, libjpeg)
+│   ├── twitch/         # API y autenticación OAuth de Twitch
+│   └── ui/             # Pantallas, vistas, textos y reproductor
+├── CMakeLists.txt
+├── LICENSE
+├── README.md
+└── THIRD_PARTY_NOTICES.md
+```
+
+## Controles
+- **Ratón**: Clic para navegar, reproducir, pausar, cambiar calidad y ajustar la línea de tiempo; rueda o barra lateral derecha para desplazarse.
+- **`F11`**: Alternar pantalla completa (también disponible mediante botón en el reproductor; se desactiva automáticamente al salir del reproductor).
+- **Teclado**: Solo activo al escribir en el cuadro de búsqueda (`Enter` confirma, `Esc` cancela).
+
+## Solución de problemas
+
+### 1. Error `"No se pudo reproducir el contenido"` en equipos antiguos o sin aceleración HW
+- Si tu GPU integrada (por ejemplo, Intel Celeron/Pentium antiguos) no soporta el códec del stream por hardware, abre **Ajustes → Decodificación de video** y cámbialo a **`CPU (Software)`**.
+- Gracias a que los paquetes incluyen sus propias librerías y plugins de VLC (`deps/`), no necesitas instalar `vlc`, `vlc-plugin-base` ni `intel-media-va-driver` en el sistema.
+
+### 2. Errores al ejecutar el `.AppImage` (`dlopen(): error loading libfuse.so.2`)
+- Algunas distros modernas (como Ubuntu 22.04+/24.04+) no traen `libfuse2` preinstalado. Puedes ejecutar el AppImage extrayéndolo automáticamente sin FUSE:
+  ```bash
+  ./dist/twitch-linux-1.0.0-x86_64.AppImage --appimage-extract-and-run
+  ```
+  O instalar FUSE2 (`sudo apt install libfuse2t64` / `sudo apt install libfuse2` en Ubuntu/Debian, o `sudo dnf install fuse fuse-libs` en Fedora).
+
+### 3. El botón "Abrir en navegador" no abre el navegador
+- El binario utiliza `xdg-open` del sistema para abrir `twitch.tv/activate` en tu navegador predeterminado. Si tu distribución mínima no lo incluye, instala `xdg-utils`.
+
+### 4. Requisito mínimo de `glibc`
+- Los binarios compilados en este entorno enlazan contra símbolos de hasta `GLIBC_2.34` (compatible con Ubuntu 22.04+, Debian 12+, Fedora 35+, etc.). Si necesitas compatibilidad con sistemas más antiguos, compila en una máquina o contenedor con la versión de `glibc` objetivo.
+
+---
+
+## Licencia
+Licenciado bajo **GNU GPL-3.0-only**. Consulta [LICENSE](LICENSE) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

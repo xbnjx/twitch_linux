@@ -1,5 +1,7 @@
 # Twitch Linux
 
+🌐 **Español** | [English](README.en.md)
+
 Cliente nativo y ultraligero de Twitch para Linux (`x86_64` y `x86`), escrito en C11 y diseñado para consumir una cantidad mínima de RAM y CPU.
 
 ## Características
@@ -127,6 +129,7 @@ cmake --build build-x86 -j$(nproc)
 ├── CMakeLists.txt
 ├── LICENSE
 ├── README.md
+├── README.en.md
 └── THIRD_PARTY_NOTICES.md
 ```
 

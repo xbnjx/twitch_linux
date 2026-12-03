@@ -147,7 +147,7 @@ int main(int argc, char **argv) {
     }
     ui_touch_init();
 
-    kick_store_load();
+    vt_lang_load();
     twitch_auth_init();
 
     int network_ready = (http_init() == 0);
